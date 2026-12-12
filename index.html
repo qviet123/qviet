@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Qviet</title>
+  <meta name="theme-color" content="#0a0612">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Qviet">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glow-bg" aria-hidden="true"></div>
+
+  <header class="top">
+    <h1 class="brand">Qviet</h1>
+    <button id="btnAdd" class="icon-btn" aria-label="Thêm nhạc">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <input id="filePick" type="file" accept="audio/*,.m4a,.mp3,.aac,.wav" multiple hidden>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-cat="Remix" role="tab">Remix <span class="count" id="cntRemix">0</span></button>
+    <button class="tab" data-cat="Ballad" role="tab">Ballad <span class="count" id="cntBallad">0</span></button>
+    <span class="tab-ink" aria-hidden="true"></span>
+  </nav>
+
+  <div class="list-tools">
+    <button id="btnPlayAll" class="pill"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" class="fill"/></svg>Phát tất cả</button>
+    <button id="btnShuffleAll" class="pill"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Trộn bài</button>
+  </div>
+
+  <main id="list" class="list"></main>
+
+  <div id="empty" class="empty" hidden>
+    <div class="empty-icon">♪</div>
+    <p>Chưa có bài nào.</p>
+    <p class="sub">Bấm <b>+</b> ở góc trên để nhập nhạc từ app <b>Tệp</b> (iCloud Drive).</p>
+  </div>
+
+  <!-- Mini player -->
+  <div id="mini" class="mini" hidden>
+    <div class="mini-progress"><span id="miniBar"></span></div>
+    <img id="miniCover" class="cover sm" alt="">
+    <div class="mini-text">
+      <div id="miniTitle" class="t1"></div>
+      <div id="miniArtist" class="t2"></div>
+    </div>
+    <button id="miniPlay" class="icon-btn" aria-label="Phát/Dừng"></button>
+    <button id="miniNext" class="icon-btn" aria-label="Bài tiếp">
+      <svg viewBox="0 0 24 24"><path d="M6 5l10 7-10 7z" class="fill"/><path d="M18 5v14"/></svg>
+    </button>
+  </div>
+
+  <!-- Full player -->
+  <section id="player" class="player" aria-hidden="true">
+    <div class="player-inner">
+      <button id="btnClose" class="icon-btn close" aria-label="Thu nhỏ">
+        <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="player-cat" id="pCat"></div>
+      <div class="art-wrap"><img id="pCover" class="cover lg" alt=""></div>
+      <div class="p-meta">
+        <div id="pTitle" class="p-title"></div>
+        <div id="pArtist" class="p-artist"></div>
+      </div>
+      <div class="seek">
+        <input id="seek" type="range" min="0" max="1000" value="0" step="1">
+        <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+      </div>
+      <div class="controls">
+        <button id="btnShuffle" class="icon-btn toggle" aria-label="Trộn bài">
+          <svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        </button>
+        <button id="btnPrev" class="icon-btn big" aria-label="Bài trước">
+          <svg viewBox="0 0 24 24"><path d="M18 5 8 12l10 7z" class="fill"/><path d="M6 5v14"/></svg>
+        </button>
+        <button id="btnPlay" class="play-btn" aria-label="Phát/Dừng"></button>
+        <button id="btnNext" class="icon-btn big" aria-label="Bài tiếp">
+          <svg viewBox="0 0 24 24"><path d="M6 5l10 7-10 7z" class="fill"/><path d="M18 5v14"/></svg>
+        </button>
+        <button id="btnRepeat" class="icon-btn toggle" aria-label="Lặp lại">
+          <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>
+          <span class="badge-one">1</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Action sheet -->
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <img id="sCover" class="cover sm" alt="">
+        <div><div id="sTitle" class="t1"></div><div id="sArtist" class="t2"></div></div>
+      </div>
+      <button id="sMove" class="sheet-btn"></button>
+      <button id="sDelete" class="sheet-btn danger">Xoá bài này khỏi app</button>
+      <button id="sCancel" class="sheet-btn cancel">Huỷ</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <audio id="audio" preload="auto" playsinline></audio>
+  <script src="app.js"></script>
+</body>
+</html>

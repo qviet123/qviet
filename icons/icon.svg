@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#2a1245"/>
+      <stop offset="0.6" stop-color="#140a22"/>
+      <stop offset="1" stop-color="#0a0612"/>
+    </radialGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e3b8ff"/>
+      <stop offset="1" stop-color="#9b5cff"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="178" fill="none" stroke="#b77dff" stroke-opacity=".35" stroke-width="6" filter="url(#glow)"/>
+  <g filter="url(#glow)" fill="none" stroke="url(#neon)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M214 330V170l130-28v160"/>
+    <ellipse cx="184" cy="332" rx="34" ry="28"/>
+    <ellipse cx="314" cy="304" rx="34" ry="28"/>
+  </g>
+</svg>
