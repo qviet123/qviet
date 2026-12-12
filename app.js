@@ -154,6 +154,65 @@ async function readTags(file) {
   return { id, title: t.title.trim(), artist: (t.artist || '').trim(), cat, cover: t.cover || null, duration: t.duration || 0 };
 }
 
+/* ---------------- Đọc file .zip (để nhập cả thư mục nhạc bằng 1 file) ---------------- */
+async function zipEntries(zip) {
+  const tailLen = Math.min(zip.size, 65557);
+  const tail = await read(zip, zip.size - tailLen, zip.size);
+  let eocd = -1;
+  for (let i = tail.byteLength - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('File zip bị hỏng hoặc chưa tải xong');
+  let count = tail.getUint16(eocd + 10, true), cdSize = tail.getUint32(eocd + 12, true), cdOff = tail.getUint32(eocd + 16, true);
+  if (cdOff === 0xffffffff || count === 0xffff || cdSize === 0xffffffff) { // ZIP64
+    const loc = eocd - 20;
+    if (loc >= 0 && tail.getUint32(loc, true) === 0x07064b50) {
+      const off = Number(tail.getBigUint64(loc + 8, true));
+      const z = await read(zip, off, off + 56);
+      count = Number(z.getBigUint64(32, true)); cdSize = Number(z.getBigUint64(40, true)); cdOff = Number(z.getBigUint64(48, true));
+    }
+  }
+  const cd = await read(zip, cdOff, cdOff + cdSize);
+  const out = [];
+  let p = 0;
+  for (let n = 0; n < count && p + 46 <= cd.byteLength; n++) {
+    if (cd.getUint32(p, true) !== 0x02014b50) break;
+    const flags = cd.getUint16(p + 8, true), method = cd.getUint16(p + 10, true);
+    let csize = cd.getUint32(p + 20, true), usize = cd.getUint32(p + 24, true), lho = cd.getUint32(p + 42, true);
+    const nlen = cd.getUint16(p + 28, true), xlen = cd.getUint16(p + 30, true), clen = cd.getUint16(p + 32, true);
+    const nb = new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nlen);
+    const name = (flags & 0x800 ? utf8 : utf8).decode(nb);
+    if (csize === 0xffffffff || usize === 0xffffffff || lho === 0xffffffff) {
+      let q = p + 46 + nlen; const qe = q + xlen;
+      while (q + 4 <= qe) {
+        const id = cd.getUint16(q, true), sz = cd.getUint16(q + 2, true);
+        if (id === 1) {
+          let r = q + 4;
+          if (usize === 0xffffffff) { usize = Number(cd.getBigUint64(r, true)); r += 8; }
+          if (csize === 0xffffffff) { csize = Number(cd.getBigUint64(r, true)); r += 8; }
+          if (lho === 0xffffffff) lho = Number(cd.getBigUint64(r, true));
+        }
+        q += 4 + sz;
+      }
+    }
+    const base = name.split('/').pop();
+    if (base && !name.includes('__MACOSX') && !base.startsWith('.') && /\.(m4a|mp3|aac|mp4|wav)$/i.test(base)) {
+      out.push({ zip, base, method, csize, lho, folder: name.split('/').slice(-2, -1)[0] || '' });
+    }
+    p += 46 + nlen + xlen + clen;
+  }
+  return out;
+}
+
+async function zipEntryToFile(e) {
+  const h = await read(e.zip, e.lho, e.lho + 30);
+  const start = e.lho + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+  let blob = e.zip.slice(start, start + e.csize);
+  if (e.method === 8) {
+    if (!('DecompressionStream' in window)) throw new Error('iPhone cần iOS 16.4 trở lên để đọc zip nén');
+    blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+  } else if (e.method !== 0) throw new Error('Kiểu nén zip không hỗ trợ');
+  return new File([blob], e.base, { type: /\.mp3$/i.test(e.base) ? 'audio/mpeg' : 'audio/mp4' });
+}
+
 /* ---------------- Trạng thái ---------------- */
 const saved = JSON.parse(localStorage.getItem('qviet') || '{}');
 const S = {
@@ -306,21 +365,34 @@ function syncTime() {
 }
 
 /* ---------------- Nhập nhạc ---------------- */
-async function importFiles(files) {
-  files = [...files].filter((f) => /^audio\//.test(f.type) || /\.(m4a|mp3|aac|wav|mp4)$/i.test(f.name));
-  if (!files.length) return;
+async function importFiles(picked) {
+  // gom danh sách: file nhạc lẻ + các bài nằm trong file .zip
+  const jobs = [];
+  for (const f of picked) {
+    if (/\.zip$/i.test(f.name) || /zip/.test(f.type)) {
+      toast(`Đang mở ${f.name}…`, 0);
+      try {
+        for (const e of await zipEntries(f)) jobs.push({ name: e.base, folder: e.folder, get: () => zipEntryToFile(e) });
+      } catch (err) { toast(`Không mở được ${f.name}: ${err.message}`, 6000); return; }
+    } else if (/^audio\//.test(f.type) || /\.(m4a|mp3|aac|wav|mp4)$/i.test(f.name)) {
+      jobs.push({ name: f.name, get: async () => f });
+    }
+  }
+  if (!jobs.length) { toast('Không tìm thấy bài hát nào trong file đã chọn', 4000); return; }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   let added = 0, skipped = 0, failed = 0;
-  for (let i = 0; i < files.length; i++) {
-    toast(`Đang nhập ${i + 1}/${files.length}…`, 0);
-    const f = files[i];
+  for (let i = 0; i < jobs.length; i++) {
+    toast(`Đang nhập ${i + 1}/${jobs.length}…`, 0);
+    const j = jobs[i];
     try {
+      const f = await j.get();
       const meta = await readTags(f);
       if (S.songs.has(meta.id)) { skipped++; continue; }
+      if (/^(remix|ballad)$/i.test(j.folder || '') && !/^(remix|ballad)$/i.test(meta.cat)) meta.cat = j.folder;
       const song = { ...meta, audio: f, added: Date.now() };
       await DB.put(song);
       S.songs.set(song.id, song); added++;
-    } catch (e) { console.error(f.name, e); failed++; }
+    } catch (e) { console.error(j.name, e); failed++; }
     if (i % 20 === 19) render();
   }
   render();

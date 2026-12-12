@@ -1,5 +1,5 @@
 // Lưu giao diện app để mở được khi không có mạng. Nhạc nằm trong IndexedDB, không ở đây.
-const CACHE = 'qviet-v2';
+const CACHE = 'qviet-v3';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
