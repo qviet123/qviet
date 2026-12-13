@@ -19,11 +19,25 @@
 
   <header class="top">
     <h1 class="brand">Qviet</h1>
-    <button id="btnAdd" class="icon-btn" aria-label="Thêm nhạc">
-      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-    </button>
+    <div class="top-actions">
+      <button id="btnBg" class="icon-btn" aria-label="Đổi ảnh nền">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+      </button>
+      <button id="btnAdd" class="icon-btn" aria-label="Thêm nhạc">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
     <input id="filePick" type="file" accept="audio/*,.m4a,.mp3,.aac,.wav,.zip,application/zip" multiple hidden>
+    <input id="bgFile" type="file" accept="image/*" hidden>
   </header>
+
+  <div class="search">
+    <svg class="s-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Tìm bài hát, ca sĩ…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <button id="qClear" class="icon-btn s-clear" aria-label="Xoá tìm kiếm" hidden>
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
 
   <nav class="tabs" role="tablist">
     <button class="tab active" data-cat="Remix" role="tab">Remix <span class="count" id="cntRemix">0</span></button>
@@ -42,6 +56,12 @@
     <div class="empty-icon">♪</div>
     <p>Chưa có bài nào.</p>
     <p class="sub">Bấm <b>+</b> ở góc trên để nhập nhạc từ app <b>Tệp</b> (iCloud Drive).</p>
+  </div>
+
+  <div id="noResult" class="empty" hidden>
+    <div class="empty-icon">⌕</div>
+    <p>Không tìm thấy bài nào cho “<span id="noResultQ"></span>”.</p>
+    <p class="sub">Thử gõ tên khác, hoặc tên ca sĩ. Không cần gõ dấu.</p>
   </div>
 
   <!-- Mini player -->
@@ -103,6 +123,18 @@
       <button id="sMove" class="sheet-btn"></button>
       <button id="sDelete" class="sheet-btn danger">Xoá bài này khỏi app</button>
       <button id="sCancel" class="sheet-btn cancel">Huỷ</button>
+    </div>
+  </div>
+
+  <!-- Đổi ảnh nền -->
+  <div id="bgSheet" class="sheet" hidden>
+    <div class="sheet-card">
+      <div class="sheet-title">Ảnh nền của app</div>
+      <div class="bg-preview"><span class="brand">Qviet</span></div>
+      <label class="dim-row">Độ tối <input id="bgDim" type="range" min="0" max="90" step="5"><span id="bgDimVal"></span></label>
+      <button id="bgPick" class="sheet-btn">Chọn ảnh từ máy</button>
+      <button id="bgReset" class="sheet-btn danger">Về ảnh nền mặc định</button>
+      <button id="bgDone" class="sheet-btn cancel">Xong</button>
     </div>
   </div>
 

@@ -17,7 +17,8 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; background: var(--bg); }
+html, body { margin: 0; height: 100%; }
+html { background: var(--bg); } /* body để trong suốt, nếu không sẽ che lớp .glow-bg (ảnh nền) */
 body {
   color: var(--text);
   font: 15px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
@@ -39,8 +40,42 @@ svg .fill { fill: currentColor; stroke: none; }
     var(--bg);
 }
 
+/* Ảnh nền tuỳ chọn (người dùng tự chọn trong app) */
+body.has-bg .glow-bg {
+  background:
+    linear-gradient(rgba(6, 8, 20, var(--dim, .5)), rgba(6, 8, 20, calc(var(--dim, .5) + .2))),
+    var(--bg-img) center / cover no-repeat,
+    var(--bg);
+}
+body.has-bg .player {
+  background: linear-gradient(rgba(6, 8, 20, .72), rgba(6, 8, 20, .9)), var(--bg-img) center / cover no-repeat, var(--bg);
+}
+
 /* Header */
 .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 6px; }
+.top-actions { display: flex; gap: 10px; }
+#btnBg { border: 1.5px solid rgba(155, 107, 255, .55); box-shadow: var(--glow-soft); color: #c9b5ff; }
+#btnBg svg { width: 21px; height: 21px; }
+
+/* Tìm kiếm */
+.search { position: relative; margin: 6px 18px 2px; }
+.search .s-ico { position: absolute; z-index: 1; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.search input {
+  width: 100%; height: 42px; padding: 0 40px 0 38px; border-radius: 14px; outline: none;
+  border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--text);
+  font: inherit; font-size: 16px; /* 16px để iPhone không tự phóng to khi gõ */
+  -webkit-appearance: none; appearance: none; user-select: text; -webkit-user-select: text;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: border-color .2s, box-shadow .2s;
+}
+.search input:focus { border-color: rgba(90, 150, 255, .65); box-shadow: var(--glow-soft); }
+.search input::placeholder { color: var(--muted); }
+.search input::-webkit-search-cancel-button { display: none; }
+.search .s-clear { position: absolute; z-index: 1; right: 3px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; color: var(--muted); }
+.search .s-clear:active { transform: translateY(-50%) scale(.9); }
+.search .s-clear svg { width: 18px; height: 18px; }
+.tabs.searching .tab.active { color: var(--muted); text-shadow: none; }
+.tabs.searching .tab-ink { opacity: 0; }
 .brand {
   margin: 0; font-size: 30px; font-weight: 800; letter-spacing: .5px;
   background: linear-gradient(90deg, #7fd0ff, #b08cff); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -165,6 +200,23 @@ body.paused .cover.lg { transform: scale(.92); }
 .sheet-btn:active { background: rgba(80, 150, 255, .1); }
 .sheet-btn.danger { color: #ff7aa8; }
 .sheet-btn.cancel { color: var(--muted); }
+.sheet-btn[hidden] { display: none; }
+.sheet-title { text-align: center; font-weight: 700; font-size: 16px; padding: 6px 0 10px; }
+.bg-preview {
+  height: 150px; border-radius: 14px; display: grid; place-items: center; margin: 0 4px 10px;
+  border: 1px solid var(--line); overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 10% 0%, rgba(40, 140, 255, .3), transparent 70%),
+    radial-gradient(50% 45% at 100% 40%, rgba(150, 90, 255, .28), transparent 70%),
+    var(--bg);
+}
+body.has-bg .bg-preview {
+  background: linear-gradient(rgba(6, 8, 20, var(--dim, .5)), rgba(6, 8, 20, calc(var(--dim, .5) + .2))), var(--bg-img) center / cover no-repeat, var(--bg);
+}
+.bg-preview .brand { font-size: 26px; }
+.dim-row { display: flex; align-items: center; gap: 12px; padding: 6px 12px 10px; font-size: 14px; color: var(--muted); }
+.dim-row input { flex: 1; accent-color: #6f8dff; }
+.dim-row span { width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
 
 .toast {
   position: fixed; left: 50%; top: calc(14px + var(--safe-t)); transform: translateX(-50%); z-index: 40;
